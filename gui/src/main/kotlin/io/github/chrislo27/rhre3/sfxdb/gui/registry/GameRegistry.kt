@@ -27,13 +27,29 @@ class GameRegistry(val version: Int, val rsdeVersion: Version) {
         private set
     lateinit var gameMetaMap: Map<Game, GameMetadata>
 
+    fun searchSfxFolder(baseFile:File): List<File>{
+        val list: MutableList<File> =  mutableListOf()
+        if(baseFile.exists() && baseFile.isDirectory){
+            for(file in baseFile.listFiles()!!){
+                val datajson = file.resolve("data.json")
+                if(file.isDirectory && datajson.exists() && datajson.isFile){
+                    // Data file found, we add!
+                    list.add(file)
+                } else if(file.isDirectory){
+                    // Data file not found, but it's a folder, we search deeper inside
+                    list.addAll(searchSfxFolder(file))
+                }
+            }
+        }
+        return list
+    }
+
     fun loadSFXFolder(progressCallback: (gameObject: kotlin.Result<Game>, loaded: Int, total: Int) -> Unit) {
         isLoaded = false
         try {
             val rootFolder = RSDE.rhreSfxRoot.resolve("games/")
 //        val customFolder = RSDE.rhreRoot.resolve("customSounds/")
-            val predicate = { file: File -> file.isDirectory && file.resolve("data.json").exists() }
-            val folders = rootFolder.listFiles(predicate) /*+ customFolder.listFiles(predicate)*/
+            val folders = searchSfxFolder(rootFolder)
             val size = folders.size
             val map = mutableMapOf<String, Game>()
             val metaMap = mutableMapOf<Game, GameMetadata>()

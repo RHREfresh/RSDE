@@ -209,6 +209,30 @@ class WelcomePane(val app: RSDE) : BorderPane(), ChangesPresenceState {
                     centreBox.children -= progressBar
                 }
 
+                fun searchSfxFolder(baseFile:File): List<CustomSFX>{
+                    val list: MutableList<CustomSFX> =  mutableListOf()
+                    if(baseFile.exists() && baseFile.isDirectory){
+                        for(file in baseFile.listFiles()!!){
+                            val datajson = file.resolve("data.json")
+                            if(file.isDirectory && datajson.exists() && datajson.isFile){
+                                // Data file found, we add!
+                                val parsedSuccessfully = try {
+                                    Parser.parseGameDefinition(JsonHandler.OBJECT_MAPPER.readTree(file.resolve("data.json"))).producePerfectADT()
+                                    true
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    false
+                                }
+                                list.add(CustomSFX(file, parsedSuccessfully))
+                            } else if(file.isDirectory){
+                                // Data file not found, but it's a folder, we search deeper inside
+                                list.addAll(searchSfxFolder(file))
+                            }
+                        }
+                    }
+                    return list
+                }
+
                 fun finishLoading() {
                     removeLoadingElements()
                     addStartButtons()
@@ -217,20 +241,7 @@ class WelcomePane(val app: RSDE) : BorderPane(), ChangesPresenceState {
 
                     // Add detected custom SFX
                     GlobalScope.launch {
-                        RSDE.customSFXFolder.listFiles { file ->
-                            file.isDirectory && file.name.matches(Transformers.GAME_ID_REGEX) && file.resolve("data.json").exists()
-                        }.forEach { file ->
-                            val parsedSuccessfully = try {
-                                Parser.parseGameDefinition(JsonHandler.OBJECT_MAPPER.readTree(file.resolve("data.json"))).producePerfectADT()
-                                true
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                                false
-                            }
-                            Platform.runLater {
-                                customSfxList.add(CustomSFX(file, parsedSuccessfully))
-                            }
-                        }
+                        customSfxList.addAll(searchSfxFolder(RSDE.customSFXFolder))
                         Platform.runLater {
                             customSfxList.remove(EMPTY_CUSTOM_SFX)
                             customSfxView.disableProperty().value = false
