@@ -142,6 +142,9 @@ class MultiCueObjPane(editor: Editor, struct: MultiCue) : MultipartStructPane<Mu
             addProperty(Label().bindLocalized("cuePointer.ignorePitching").apply {
                 tooltip = Tooltip().bindLocalized("cuePointer.ignorePitching.tooltip")
             }, ignorePitchingField)
+            addProperty(Label().bindLocalized("cuePointer.hideWhenInternal").apply {
+                tooltip = Tooltip().bindLocalized("cuePointer.hideWhenInternal.tooltip")
+            }, hideWhenInternalField)
             addProperty(Label().bindLocalized("cuePointer.stretchBehavior").apply {
                 tooltip = Tooltip().bindLocalized("cuePointer.stretchBehavior.tooltip")
             }, stretchBehaviorComboBox)

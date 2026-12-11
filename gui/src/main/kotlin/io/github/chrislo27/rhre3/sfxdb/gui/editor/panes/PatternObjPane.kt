@@ -62,6 +62,9 @@ class PatternObjPane(editor: Editor, struct: Pattern) : MultipartStructPane<Patt
             addProperty(Label().bindLocalized("cuePointer.ignorePitching").apply {
                 tooltip = Tooltip().bindLocalized("cuePointer.ignorePitching.tooltip")
             }, ignorePitchingField)
+            addProperty(Label().bindLocalized("cuePointer.hideWhenInternal").apply {
+                tooltip = Tooltip().bindLocalized("cuePointer.hideWhenInternal.tooltip")
+            }, hideWhenInternalField)
         }
     }
 

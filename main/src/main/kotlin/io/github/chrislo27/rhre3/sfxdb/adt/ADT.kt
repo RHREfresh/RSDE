@@ -35,6 +35,7 @@ class CuePointer(
         @JsonInclude(JsonInclude.Include.NON_DEFAULT) var semitone: Int = 0,
         @JsonInclude(JsonInclude.Include.CUSTOM, valueFilter = VolumeFilter::class) var volume: Int = 100,
         @JsonInclude(JsonInclude.Include.NON_DEFAULT) var ignorePitching:Boolean = false,
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT) var hideWhenInternal:Boolean = false,
         @JsonInclude(JsonInclude.Include.CUSTOM, valueFilter = StretchBehaviorFilter::class) var stretchBehavior: StretchBehavior = StretchBehavior.STAY,
         @JsonInclude(JsonInclude.Include.NON_DEFAULT) var track: Int = 0,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) var metadata: MutableMap<String, Any?>? = null
@@ -42,7 +43,7 @@ class CuePointer(
     fun copy(id: String = this.id, beat: Float = this.beat, duration: Float = this.duration, semitone: Int = this.semitone, volume: Int = this.volume, track: Int = this.track, metadata: MutableMap<String, Any?>? = this.metadata): CuePointer {
         return CuePointer(
             id, beat, duration, semitone, volume,
-            ignorePitching, stretchBehavior,
+            ignorePitching, hideWhenInternal, stretchBehavior,
             track, metadata?.toMutableMap())
     }
 }

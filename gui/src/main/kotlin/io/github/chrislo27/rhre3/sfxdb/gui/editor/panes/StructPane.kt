@@ -434,6 +434,7 @@ abstract class MultipartStructPane<T : MultipartDatamodel>(editor: Editor, struc
         val trackField: Spinner<Int> = intSpinnerFactory(-16, 16, cuePointer.track, 1)
         val volumeField: Spinner<Int> = intSpinnerFactory(Constants.VOLUME_RANGE.first, Constants.VOLUME_RANGE.last, cuePointer.volume, 25)
         val ignorePitchingField = CheckBox().apply { this.isSelected = cuePointer.ignorePitching }
+        val hideWhenInternalField = CheckBox().apply { this.isSelected = cuePointer.hideWhenInternal }
         val stretchBehaviorComboBox =
             ComboBox<StretchBehavior>(FXCollections.observableArrayList(StretchBehavior.VALUES)).apply {
                 this.converter = object : StringConverter<StretchBehavior>() {
@@ -448,7 +449,7 @@ abstract class MultipartStructPane<T : MultipartDatamodel>(editor: Editor, struc
                 this.selectionModel.select(cuePointer.stretchBehavior)
             }
 
-        val allFields: List<Control> by lazy { listOf(idField, beatField, durationField, semitoneField, trackField, volumeField, ignorePitchingField, stretchBehaviorComboBox) }
+        val allFields: List<Control> by lazy { listOf(idField, beatField, durationField, semitoneField, trackField, volumeField, ignorePitchingField, hideWhenInternalField, stretchBehaviorComboBox) }
 
         init {
             styleClass += "grid-pane"
@@ -489,6 +490,11 @@ abstract class MultipartStructPane<T : MultipartDatamodel>(editor: Editor, struc
             }
             ignorePitchingField.selectedProperty().addListener { _, _, newValue ->
                 cuePointer.ignorePitching = newValue
+                editor.refreshLists()
+                editor.markDirty()
+            }
+            hideWhenInternalField.selectedProperty().addListener { _, _, newValue ->
+                cuePointer.hideWhenInternal = newValue
                 editor.refreshLists()
                 editor.markDirty()
             }
